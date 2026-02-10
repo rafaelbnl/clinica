@@ -1,0 +1,24 @@
+CREATE DATABASE clinica;
+USE clinica;
+
+CREATE TABLE pacientes(
+id INT AUTO_INCREMENT PRIMARY KEY,
+nome VARCHAR(100) NOT NULL,
+data_nascimento DATE NOT NULL,
+cpf CHAR(11) UNIQUE NOT NULL,
+telefone VARCHAR(25),
+email VARCHAR(60));
+
+CREATE TABLE consultas(
+id INT AUTO_INCREMENT PRIMARY KEY,
+id_paciente INT NOT NULL,
+data_agendamento DATE,
+hora_consulta DATETIME,
+FOREIGN KEY (id_paciente) REFERENCES pacientes (id));
+
+CREATE TABLE usuarios(
+id INT AUTO_INCREMENT PRIMARY KEY,
+nome VARCHAR(100) NOT NULL,
+cpf CHAR(11) UNIQUE NOT NULL,
+telefone VARCHAR(25),
+email VARCHAR(60));

@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clínica — Gestão de Pacientes</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #f4f6f9;
+            --surface: #ffffff;
+            --surface-2: #f9fafb;
+            --border: #e2e6ed;
+            --border-light: #edf0f5;
+            --text: #1a1d26;
+            --text-muted: #6b7280;
+            --accent: #2563eb;
+            --accent-light: #dbeafe;
+            --accent-hover: #1d4ed8;
+            --teal: #0d9488;
+            --teal-light: #ccfbf1;
+            --red: #dc2626;
+            --red-light: #fee2e2;
+            --amber: #d97706;
+            --amber-light: #fef3c7;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06);
+            --shadow: 0 4px 16px rgba(0,0,0,0.06);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        /* ===== TOPBAR ===== */
+        .topbar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0 2rem;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .logo-mark {
+            width: 34px;
+            height: 34px;
+            background: var(--accent);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-mark svg { width: 18px; height: 18px; color: white; }
+
+        .logo span { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.02em; }
+        .logo small { color: var(--text-muted); font-weight: 400; margin-left: 0.15rem; }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            padding: 0.55rem 1.15rem;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .btn-primary:hover {
+            background: var(--accent-hover);
+            box-shadow: 0 4px 12px rgba(37,99,235,0.25);
+        }
+
+        .btn-primary svg { width: 16px; height: 16px; }
+
+        /* ===== MAIN ===== */
+        .main { max-width: 1060px; margin: 0 auto; padding: 1.75rem 2rem 3rem; }
+
+        /* ===== STATS ===== */
+        .stats { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-bottom: 1.75rem; }
+
+        .stat {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.15rem 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .stat-icon {
+            width: 42px; height: 42px;
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .stat-icon svg { width: 20px; height: 20px; }
+        .stat-icon.blue { background: var(--accent-light); color: var(--accent); }
+        .stat-icon.teal { background: var(--teal-light); color: var(--teal); }
+        .stat-icon.amber { background: var(--amber-light); color: var(--amber); }
+
+        .stat-label {
+            font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.07em;
+            color: var(--text-muted); font-family: 'Space Mono', monospace; margin-bottom: 0.2rem;
+        }
+
+        .stat-value { font-size: 1.5rem; font-weight: 700; letter-spacing: -0.03em; }
+
+        /* ===== CARD / TABLE ===== */
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 1rem 1.5rem;
+            display: flex; align-items: center; justify-content: space-between;
+            border-bottom: 1px solid var(--border-light);
+        }
+
+        .card-title { font-size: 0.95rem; font-weight: 600; }
+
+        .search-box { position: relative; }
+
+        .search-box input {
+            background: var(--surface-2); border: 1px solid var(--border);
+            border-radius: var(--radius-sm); padding: 0.5rem 0.75rem 0.5rem 2.25rem;
+            color: var(--text); font-family: inherit; font-size: 0.85rem;
+            width: 240px; outline: none; transition: border-color 0.15s;
+        }
+
+        .search-box input:focus { border-color: var(--accent); }
+        .search-box input::placeholder { color: var(--text-muted); }
+
+        .search-box svg {
+            position: absolute; left: 0.7rem; top: 50%; transform: translateY(-50%);
+            width: 15px; height: 15px; color: var(--text-muted);
+        }
+
+        table { width: 100%; border-collapse: collapse; }
+
+        thead th {
+            text-align: left; padding: 0.75rem 1.5rem;
+            font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.1em;
+            color: var(--text-muted); font-family: 'Space Mono', monospace;
+            font-weight: 400; background: var(--surface-2); border-bottom: 1px solid var(--border);
+        }
+
+        tbody tr { border-bottom: 1px solid var(--border-light); transition: background 0.1s; }
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: #f8fafd; }
+        tbody td { padding: 0.9rem 1.5rem; font-size: 0.88rem; vertical-align: middle; }
+
+        .paciente-nome { font-weight: 600; display: block; }
+        .paciente-cpf { font-size: 0.78rem; color: var(--text-muted); font-family: 'Space Mono', monospace; }
+        .contato-email { font-size: 0.82rem; color: var(--accent); }
+        .contato-tel { font-size: 0.82rem; color: var(--text-muted); }
+
+        .acoes { display: flex; gap: 0.35rem; }
+
+        .btn-icon {
+            width: 34px; height: 34px;
+            display: flex; align-items: center; justify-content: center;
+            border: 1px solid var(--border); border-radius: var(--radius-sm);
+            background: transparent; color: var(--text-muted);
+            cursor: pointer; transition: all 0.12s;
+        }
+
+        .btn-icon:hover { background: var(--surface-2); color: var(--text); border-color: #cdd2da; }
+        .btn-icon.del:hover { background: var(--red-light); color: var(--red); border-color: #fca5a5; }
+        .btn-icon svg { width: 15px; height: 15px; }
+
+        .placeholder-row td { text-align: center; padding: 3.5rem 2rem; color: var(--text-muted); }
+        .placeholder-row svg { width: 44px; height: 44px; display: block; margin: 0 auto 0.75rem; opacity: 0.25; }
+
+        .spinner {
+            display: inline-block; width: 18px; height: 18px;
+            border: 2px solid var(--border); border-top-color: var(--accent);
+            border-radius: 50%; animation: spin 0.6s linear infinite;
+            vertical-align: middle; margin-right: 0.5rem;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            display: none; position: fixed; inset: 0;
+            background: rgba(0,0,0,0.35); backdrop-filter: blur(3px);
+            z-index: 100; align-items: center; justify-content: center;
+            animation: fadeIn 0.12s ease;
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .modal {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 14px; width: 100%; max-width: 460px;
+            padding: 1.75rem 2rem; box-shadow: 0 20px 60px rgba(0,0,0,0.12);
+            animation: slideUp 0.2s ease;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+
+        .modal-title {
+            font-size: 1.1rem; font-weight: 700; margin-bottom: 1.35rem;
+            display: flex; align-items: center; gap: 0.6rem;
+        }
+
+        .modal-title .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
+
+        .form-group { margin-bottom: 1rem; }
+
+        .form-group label {
+            display: block; font-size: 0.72rem; text-transform: uppercase;
+            letter-spacing: 0.07em; color: var(--text-muted);
+            font-family: 'Space Mono', monospace; margin-bottom: 0.35rem;
+        }
+
+        .form-group input {
+            width: 100%; padding: 0.65rem 0.85rem;
+            background: var(--surface-2); border: 1px solid var(--border);
+            border-radius: var(--radius-sm); color: var(--text);
+            font-family: inherit; font-size: 0.88rem; outline: none;
+            transition: border-color 0.15s;
+        }
+
+        .form-group input:focus { border-color: var(--accent); }
+
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+
+        .modal-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+
+        .btn-cancel {
+            flex: 1; padding: 0.65rem; background: transparent;
+            border: 1px solid var(--border); border-radius: var(--radius-sm);
+            color: var(--text-muted); font-family: inherit; font-size: 0.85rem;
+            cursor: pointer; transition: all 0.12s;
+        }
+
+        .btn-cancel:hover { background: var(--surface-2); color: var(--text); }
+
+        .btn-save {
+            flex: 1; padding: 0.65rem; background: var(--accent);
+            border: none; border-radius: var(--radius-sm); color: white;
+            font-family: inherit; font-size: 0.85rem; font-weight: 600;
+            cursor: pointer; transition: background 0.15s;
+        }
+
+        .btn-save:hover { background: var(--accent-hover); }
+
+        .btn-delete-confirm {
+            flex: 1; padding: 0.65rem; background: var(--red);
+            border: none; border-radius: var(--radius-sm); color: white;
+            font-family: inherit; font-size: 0.85rem; font-weight: 600;
+            cursor: pointer; transition: background 0.15s;
+        }
+
+        .btn-delete-confirm:hover { background: #b91c1c; }
+
+        .confirm-body { color: var(--text-muted); font-size: 0.9rem; line-height: 1.6; margin-bottom: 1.25rem; }
+        .confirm-body strong { color: var(--text); }
+
+        .edit-notice {
+            background: var(--accent-light); color: var(--accent);
+            font-size: 0.78rem; padding: 0.5rem 0.85rem;
+            border-radius: var(--radius-sm); margin-bottom: 1.15rem; line-height: 1.5;
+        }
+
+        /* ===== TOAST ===== */
+        .toast {
+            position: fixed; bottom: 2rem; right: 2rem;
+            padding: 0.8rem 1.2rem; border-radius: var(--radius-sm);
+            font-size: 0.85rem; font-weight: 500; z-index: 200;
+            transform: translateY(80px); opacity: 0; transition: all 0.25s ease;
+        }
+
+        .toast.show { transform: translateY(0); opacity: 1; }
+        .toast.success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
+        .toast.error { background: var(--red-light); color: var(--red); border: 1px solid #fca5a5; }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 720px) {
+            .topbar, .main { padding-left: 1rem; padding-right: 1rem; }
+            .stats { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            .search-box input { width: 170px; }
+            thead th, tbody td { padding-left: 1rem; padding-right: 1rem; }
+            .col-nasc { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="logo">
+            <div class="logo-mark">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+            </div>
+            <span>Clínica<small> / pacientes</small></span>
+        </div>
+        <button class="btn-primary" onclick="abrirModalNovo()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Novo Paciente
+        </button>
+    </div>
+
+    <div class="main">
+        <!-- STATS -->
+        <div class="stats">
+            <div class="stat">
+                <div class="stat-icon blue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4-4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-label">Pacientes</div>
+                    <div class="stat-value" id="stat-total">–</div>
+                </div>
+            </div>
+            <div class="stat">
+                <div class="stat-icon teal">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-label">Com e-mail</div>
+                    <div class="stat-value" id="stat-email">–</div>
+                </div>
+            </div>
+            <div class="stat">
+                <div class="stat-icon amber">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07 19.5 19.5 0 01-6-6 19.79 19.79 0 01-3.07-8.67A2 2 0 014.11 2h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0122 16.92z"/></svg>
+                </div>
+                <div class="stat-info">
+                    <div class="stat-label">Com telefone</div>
+                    <div class="stat-value" id="stat-tel">–</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABELA -->
+        <div class="card">
+            <div class="card-header">
+                <span class="card-title">Todos os pacientes</span>
+                <div class="search-box">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                    <input type="text" placeholder="Buscar por nome ou CPF..." id="busca" oninput="filtrar()">
+                </div>
+            </div>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Paciente</th>
+                        <th class="col-nasc">Nascimento</th>
+                        <th>Contato</th>
+                        <th style="width:95px;">Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody">
+                    <tr class="placeholder-row">
+                        <td colspan="4"><span class="spinner"></span> Carregando pacientes...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- MODAL: CADASTRAR -->
+    <div class="modal-overlay" id="modal-novo">
+        <div class="modal">
+            <div class="modal-title"><span class="dot"></span> Novo Paciente</div>
+            <form onsubmit="cadastrar(event)">
+                <div class="form-group">
+                    <label>Nome completo</label>
+                    <input type="text" id="novo-nome" placeholder="Ex: Maria da Silva" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Data de nascimento</label>
+                        <input type="date" id="novo-nasc" required>
+                    </div>
+                    <div class="form-group">
+                        <label>CPF</label>
+                        <input type="text" id="novo-cpf" placeholder="000.000.000-00" required maxlength="14" oninput="mascaraCPF(this)">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Telefone</label>
+                        <input type="text" id="novo-tel" placeholder="(00) 00000-0000" maxlength="15" oninput="mascaraTel(this)">
+                    </div>
+                    <div class="form-group">
+                        <label>E-mail</label>
+                        <input type="email" id="novo-email" placeholder="email@exemplo.com">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="fechar('modal-novo')">Cancelar</button>
+                    <button type="submit" class="btn-save">Cadastrar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: EDITAR (só telefone e email, conforme a API) -->
+    <div class="modal-overlay" id="modal-editar">
+        <div class="modal">
+            <div class="modal-title"><span class="dot" style="background:var(--teal);"></span> Editar Contato</div>
+            <div class="edit-notice">
+                A API permite alterar apenas <strong>telefone</strong> e <strong>e-mail</strong> do paciente.
+            </div>
+            <form onsubmit="salvarEdicao(event)">
+                <input type="hidden" id="edit-id">
+                <div class="form-group">
+                    <label>Paciente</label>
+                    <input type="text" id="edit-nome" disabled style="opacity:0.6;">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Telefone</label>
+                        <input type="text" id="edit-tel" placeholder="(00) 00000-0000" maxlength="15" oninput="mascaraTel(this)">
+                    </div>
+                    <div class="form-group">
+                        <label>E-mail</label>
+                        <input type="email" id="edit-email" placeholder="email@exemplo.com">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn-cancel" onclick="fechar('modal-editar')">Cancelar</button>
+                    <button type="submit" class="btn-save" style="background:var(--teal);">Salvar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIRMAR EXCLUSÃO -->
+    <div class="modal-overlay" id="modal-del">
+        <div class="modal">
+            <div class="modal-title"><span class="dot" style="background:var(--red);"></span> Excluir paciente</div>
+            <div class="confirm-body">
+                Tem certeza que deseja excluir <strong id="del-nome"></strong>? Essa ação não pode ser desfeita.
+            </div>
+            <div class="modal-actions">
+                <button class="btn-cancel" onclick="fechar('modal-del')">Cancelar</button>
+                <button class="btn-delete-confirm" id="btn-del-ok">Excluir</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // =============================================
+        //  URL BASE DA API — altere aqui se necessário
+        // =============================================
+        const API = 'http://localhost:5000/api/clinica';
+
+        let pacientes = [];
+
+        // ===== CARREGAR LISTA (GET) =====
+        async function carregar() {
+            try {
+                const res = await fetch(API);
+                if (!res.ok) throw new Error();
+                pacientes = await res.json();
+                renderizar(pacientes);
+                atualizarStats();
+            } catch {
+                document.getElementById('tbody').innerHTML = `
+                    <tr class="placeholder-row">
+                        <td colspan="4" style="color:var(--red);">
+                            Não foi possível conectar à API.<br>
+                            <small style="color:var(--text-muted);">Verifique se o Flask está rodando em ${API}</small>
+                        </td>
+                    </tr>`;
+            }
+        }
+
+        // ===== RENDERIZAR TABELA =====
+        function renderizar(lista) {
+            const tbody = document.getElementById('tbody');
+            if (!lista.length) {
+                tbody.innerHTML = `
+                    <tr class="placeholder-row">
+                        <td colspan="4">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4-4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                            Nenhum paciente cadastrado
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = lista.map(p => {
+                const nasc = p.data_nascimento ? formatarData(p.data_nascimento) : '—';
+                const dadosJson = JSON.stringify(p).replace(/'/g, '&#39;').replace(/"/g, '&quot;');
+                return `
+                <tr>
+                    <td>
+                        <span class="paciente-nome">${esc(p.nome)}</span>
+                        <span class="paciente-cpf">${esc(p.cpf) || '—'}</span>
+                    </td>
+                    <td class="col-nasc">${nasc}</td>
+                    <td>
+                        <div class="contato-email">${esc(p.email) || '—'}</div>
+                        <div class="contato-tel">${esc(p.telefone) || '—'}</div>
+                    </td>
+                    <td>
+                        <div class="acoes">
+                            <button class="btn-icon" title="Editar" onclick='abrirEditar(${dadosJson})'>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                            </button>
+                            <button class="btn-icon del" title="Excluir" onclick="abrirExcluir(${p.id}, '${esc(p.nome).replace(/'/g, "\\'")}')">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"/></svg>
+                            </button>
+                        </div>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        // ===== STATS =====
+        function atualizarStats() {
+            document.getElementById('stat-total').textContent = pacientes.length;
+            document.getElementById('stat-email').textContent = pacientes.filter(p => p.email).length;
+            document.getElementById('stat-tel').textContent = pacientes.filter(p => p.telefone).length;
+        }
+
+        // ===== BUSCA =====
+        function filtrar() {
+            const t = document.getElementById('busca').value.toLowerCase();
+            renderizar(pacientes.filter(p =>
+                (p.nome || '').toLowerCase().includes(t) ||
+                (p.cpf || '').includes(t)
+            ));
+        }
+
+        // ===== CADASTRAR (POST) =====
+        function abrirModalNovo() {
+            document.querySelectorAll('#modal-novo input:not([type=hidden])').forEach(i => i.value = '');
+            abrir('modal-novo');
+            document.getElementById('novo-nome').focus();
+        }
+
+        async function cadastrar(e) {
+            e.preventDefault();
+            const dados = {
+                nome: val('novo-nome'),
+                data_nascimento: val('novo-nasc'),
+                cpf: val('novo-cpf'),
+                telefone: val('novo-tel'),
+                email: val('novo-email')
+            };
+
+            try {
+                const res = await fetch(API, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dados)
+                });
+                if (!res.ok) { const err = await res.json(); throw new Error(err.erro || 'Erro'); }
+                fechar('modal-novo');
+                toast('Paciente cadastrado!', 'success');
+                carregar();
+            } catch (err) {
+                toast(err.message || 'Erro ao cadastrar.', 'error');
+            }
+        }
+
+        // ===== EDITAR (PUT — apenas telefone e email) =====
+        function abrirEditar(p) {
+            document.getElementById('edit-id').value = p.id;
+            document.getElementById('edit-nome').value = p.nome;
+            document.getElementById('edit-tel').value = p.telefone || '';
+            document.getElementById('edit-email').value = p.email || '';
+            abrir('modal-editar');
+            document.getElementById('edit-tel').focus();
+        }
+
+        async function salvarEdicao(e) {
+            e.preventDefault();
+            const id = val('edit-id');
+            const dados = { telefone: val('edit-tel'), email: val('edit-email') };
+
+            try {
+                const res = await fetch(`${API}/${id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dados)
+                });
+                if (!res.ok) throw new Error();
+                fechar('modal-editar');
+                toast('Contato atualizado!', 'success');
+                carregar();
+            } catch {
+                toast('Erro ao atualizar.', 'error');
+            }
+        }
+
+        // ===== EXCLUIR (DELETE) =====
+        function abrirExcluir(id, nome) {
+            document.getElementById('del-nome').textContent = nome;
+            abrir('modal-del');
+            const btn = document.getElementById('btn-del-ok');
+            const clone = btn.cloneNode(true);
+            btn.parentNode.replaceChild(clone, btn);
+            clone.addEventListener('click', () => excluir(id));
+        }
+
+        async function excluir(id) {
+            try {
+                const res = await fetch(`${API}/${id}`, { method: 'DELETE' });
+                if (!res.ok) throw new Error();
+                fechar('modal-del');
+                toast('Paciente excluído!', 'success');
+                carregar();
+            } catch {
+                toast('Erro ao excluir.', 'error');
+            }
+        }
+
+        // ===== UTILITÁRIOS =====
+        function abrir(id) { document.getElementById(id).classList.add('active'); }
+        function fechar(id) { document.getElementById(id).classList.remove('active'); }
+        function val(id) { return document.getElementById(id).value.trim(); }
+
+        function esc(str) {
+            if (!str) return '';
+            const d = document.createElement('div');
+            d.textContent = str;
+            return d.innerHTML;
+        }
+
+        function toast(msg, tipo) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.className = `toast ${tipo} show`;
+            setTimeout(() => el.classList.remove('show'), 2800);
+        }
+
+        function formatarData(d) {
+            if (!d) return '—';
+            const p = d.split('-');
+            return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : d;
+        }
+
+        function mascaraCPF(input) {
+            let v = input.value.replace(/\D/g, '').slice(0, 11);
+            if (v.length > 9) v = v.replace(/(\d{3})(\d{3})(\d{3})(\d{1,2})/, '$1.$2.$3-$4');
+            else if (v.length > 6) v = v.replace(/(\d{3})(\d{3})(\d{1,3})/, '$1.$2.$3');
+            else if (v.length > 3) v = v.replace(/(\d{3})(\d{1,3})/, '$1.$2');
+            input.value = v;
+        }
+
+        function mascaraTel(input) {
+            let v = input.value.replace(/\D/g, '').slice(0, 11);
+            if (v.length > 6) v = v.replace(/(\d{2})(\d{5})(\d{1,4})/, '($1) $2-$3');
+            else if (v.length > 2) v = v.replace(/(\d{2})(\d{1,5})/, '($1) $2');
+            input.value = v;
+        }
+
+        // Fechar modais com ESC ou clicando fora
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') ['modal-novo','modal-editar','modal-del'].forEach(fechar);
+        });
+        document.querySelectorAll('.modal-overlay').forEach(el => {
+            el.addEventListener('click', e => { if (e.target === el) fechar(el.id); });
+        });
+
+        // ===== INICIAR =====
+        carregar();
+    </script>
+</body>
+</html>
