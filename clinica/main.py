@@ -6,8 +6,8 @@ def criar_conexao():
     try:
         conn = mysql.connector.connect(
             host='localhost',
-            user='rafaelbnl',
-            password='R@fael01',
+            user='user',
+            password='pw',
             database='clinica'
         )
         print('Conexão estabelecida!')
